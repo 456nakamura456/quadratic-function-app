@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2次関数ラボ — グラフ・平方完成・練習問題</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='5' fill='%23ffffff'/%3E%3Cline x1='2' y1='18' x2='22' y2='18' stroke='%239ca3af' stroke-width='1.2'/%3E%3Cline x1='12' y1='2' x2='12' y2='22' stroke='%239ca3af' stroke-width='1.2'/%3E%3Cpath d='M4.5 5.5 Q12 24.5 19.5 5.5' stroke='%231d4ed8' stroke-width='2.4' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='12' cy='15' r='2.3' fill='%23dc4c3e'/%3E%3C/svg%3E" />
+  <meta name="description" content="2次関数 y = ax² + bx + c のグラフ描画、頂点・軸・判別式・定義域の最大最小、平方完成の途中式、練習問題までブラウザで学べるインタラクティブな数学アプリです。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <line x1="2" y1="18" x2="22" y2="18" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.25" />
+            <line x1="12" y1="2" x2="12" y2="22" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.25" />
+            <path d="M4.5 5.5 Q12 24.5 19.5 5.5" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" fill="none" />
+            <circle cx="12" cy="15" r="2.2" fill="#DC4C3E" />
+          </svg>
+        </span>
+        <div>
+          <h1 class="brand-title">2次関数ラボ</h1>
+          <p class="brand-sub">グラフ・平方完成・練習問題</p>
+        </div>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="学習モード">
+        <button id="tab-explore" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-explore" data-tab="explore">グラフ探索</button>
+        <button id="tab-complete" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-complete" data-tab="complete">平方完成</button>
+        <button id="tab-quiz" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-quiz" data-tab="quiz">練習問題</button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="btn-reset-all" class="btn-ghost" type="button" title="初期値に戻す">リセット</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ========== Tab 1: グラフ探索 ========== -->
+    <section id="panel-explore" class="tab-panel active" role="tabpanel" aria-labelledby="tab-explore">
+      <div class="explore-grid">
+        <div class="stage-column">
+          <div class="equation-banner" aria-live="polite">
+            <div class="eq-primary">
+              <span class="eq-label">現在の式</span>
+              <span id="eq-display" class="math-expr eq-main">y = x² − 2x − 3</span>
+            </div>
+            <div class="eq-secondary">
+              <span id="eq-alt-label" class="eq-label">頂点形式</span>
+              <span id="eq-alt-display" class="math-expr eq-alt">y = (x − 1)² − 4</span>
+            </div>
+          </div>
+
+          <div class="canvas-card">
+            <canvas id="graph-canvas" aria-label="2次関数のグラフ"></canvas>
+
+            <div class="canvas-hud-top">
+              <div id="hover-readout" class="hover-readout hidden">
+                <span class="math-mono" id="hover-coords">(0.00, 0.00)</span>
+                <span id="hover-slope" class="hover-slope"></span>
+              </div>
+              <div class="canvas-tools" role="toolbar" aria-label="グラフ操作">
+                <button id="btn-zoom-in" class="icon-btn" type="button" title="拡大 (+)">+</button>
+                <button id="btn-zoom-out" class="icon-btn" type="button" title="縮小 (−)">−</button>
+                <button id="btn-reset-view" class="icon-btn icon-btn-text" type="button" title="表示範囲をリセット">原点</button>
+              </div>
+            </div>
+
+            <div class="canvas-legend">
+              <span class="legend-item"><i class="dot dot-vertex"></i>頂点</span>
+              <span class="legend-item"><i class="dot dot-root"></i>x切片（実数解）</span>
+              <span class="legend-item"><i class="dot dot-yint"></i>y切片</span>
+              <span class="legend-item legend-axis"><i class="line-dash"></i>軸</span>
+              <span class="legend-hint">ドラッグで移動・ホイールで拡大縮小</span>
+            </div>
+          </div>
+
+          <div class="options-strip">
+            <label class="toggle-chip">
+              <input type="checkbox" id="opt-ref-curve" />
+              <span>基準曲線 <span class="math-inline">y = x²</span></span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="opt-tangent" />
+              <span>接線を表示</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="opt-domain" />
+              <span>定義域で最大・最小</span>
+            </label>
+          </div>
+
+          <div id="domain-controls" class="domain-panel hidden">
+            <div class="domain-header">
+              <span class="domain-title">定義域 <span class="math-inline" id="domain-expr">−2 ≤ x ≤ 3</span></span>
+              <span class="domain-note">範囲内の最大値・最小値をグラフ上に表示します</span>
+            </div>
+            <div class="domain-sliders">
+              <label class="slider-inline">
+                <span>最小 <span class="math-inline">m</span></span>
+                <input type="range" id="domain-min" min="-8" max="8" step="0.5" value="-2" />
+                <span class="mono-val" id="domain-min-val">-2</span>
+              </label>
+              <label class="slider-inline">
+                <span>最大 <span class="math-inline">n</span></span>
+                <input type="range" id="domain-max" min="-8" max="8" step="0.5" value="3" />
+                <span class="mono-val" id="domain-max-val">3</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <aside class="control-column">
+          <div class="panel-card">
+            <div class="segmented" role="group" aria-label="入力形式の切り替え">
+              <button id="mode-general" class="seg-btn active" type="button">一般形 <span class="math-inline">ax²+bx+c</span></button>
+              <button id="mode-vertex" class="seg-btn" type="button">頂点形式 <span class="math-inline">a(x−p)²+q</span></button>
+            </div>
+
+            <div id="notice-linear" class="notice-bar hidden" role="status">
+              <span class="math-inline">a = 0</span> のため、1次関数（直線）になっています。
+            </div>
+
+            <div id="sliders-general" class="sliders-group">
+              <div class="param-row">
+                <div class="param-top">
+                  <label for="input-a"><span class="param-symbol">a</span> <span class="param-desc">開き方・幅</span></label>
+                  <input type="number" id="num-a" class="param-num" min="-5" max="5" step="0.1" value="1" />
+                </div>
+                <input type="range" id="input-a" class="param-slider" min="-5" max="5" step="0.1" value="1" />
+              </div>
+
+              <div class="param-row">
+                <div class="param-top">
+                  <label for="input-b"><span class="param-symbol">b</span> <span class="param-desc">1次の係数</span></label>
+                  <input type="number" id="num-b" class="param-num" min="-10" max="10" step="0.5" value="-2" />
+                </div>
+                <input type="range" id="input-b" class="param-slider" min="-10" max="10" step="0.5" value="-2" />
+              </div>
+
+              <div class="param-row">
+                <div class="param-top">
+                  <label for="input-c"><span class="param-symbol">c</span> <span class="param-desc">y切片</span></label>
+                  <input type="number" id="num-c" class="param-num" min="-10" max="10" step="0.5" value="-3" />
+                </div>
+                <input type="range" id="input-c" class="param-slider" min="-10" max="10" step="0.5" value="-3" />
+              </div>
+            </div>
+
+            <div id="sliders-vertex" class="sliders-group hidden">
+              <div class="param-row">
+                <div class="param-top">
+                  <label for="input-va"><span class="param-symbol">a</span> <span class="param-desc">開き方・幅</span></label>
+                  <input type="number" id="num-va" class="param-num" min="-5" max="5" step="0.1" value="1" />
+                </div>
+                <input type="range" id="input-va" class="param-slider" min="-5" max="5" step="0.1" value="1" />
+              </div>
+
+              <div class="param-row">
+                <div class="param-top">
+                  <label for="input-vp"><span class="param-symbol">p</span> <span class="param-desc">頂点の x 座標</span></label>
+                  <input type="number" id="num-vp" class="param-num" min="-8" max="8" step="0.5" value="1" />
+                </div>
+                <input type="range" id="input-vp" class="param-slider" min="-8" max="8" step="0.5" value="1" />
+              </div>
+
+              <div class="param-row">
+                <div class="param-top">
+                  <label for="input-vq"><span class="param-symbol">q</span> <span class="param-desc">頂点の y 座標</span></label>
+                  <input type="number" id="num-vq" class="param-num" min="-8" max="8" step="0.5" value="-4" />
+                </div>
+                <input type="range" id="input-vq" class="param-slider" min="-8" max="8" step="0.5" value="-4" />
+              </div>
+            </div>
+
+            <div class="presets">
+              <span class="presets-label">プリセット</span>
+              <div class="preset-chips">
+                <button class="preset-chip" type="button" data-a="1" data-b="0" data-c="0">基本形</button>
+                <button class="preset-chip" type="button" data-a="1" data-b="-2" data-c="-3">2つの解</button>
+                <button class="preset-chip" type="button" data-a="1" data-b="-4" data-c="4">重解</button>
+                <button class="preset-chip" type="button" data-a="1" data-b="2" data-c="3">解なし</button>
+                <button class="preset-chip" type="button" data-a="-0.5" data-b="2" data-c="2">上に凸</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card analysis-card">
+            <h2 class="card-heading">関数の特徴</h2>
+            <dl class="analysis-list">
+              <div class="analysis-row">
+                <dt>開き方</dt>
+                <dd id="info-concavity">下に凸</dd>
+              </div>
+              <div class="analysis-row">
+                <dt>頂点</dt>
+                <dd id="info-vertex" class="math-mono">(1, -4)</dd>
+              </div>
+              <div class="analysis-row">
+                <dt>対称軸</dt>
+                <dd id="info-axis" class="math-mono">x = 1</dd>
+              </div>
+              <div class="analysis-row">
+                <dt>y切片</dt>
+                <dd id="info-yint" class="math-mono">(0, -3)</dd>
+              </div>
+              <div class="analysis-row">
+                <dt>判別式 <span class="math-inline">D = b² − 4ac</span></dt>
+                <dd id="info-disc" class="math-mono">16 (D &gt; 0)</dd>
+              </div>
+              <div class="analysis-row">
+                <dt>x切片（実数解）</dt>
+                <dd id="info-roots" class="math-mono">x = -1, 3</dd>
+              </div>
+              <div id="info-domain-row" class="analysis-row analysis-domain hidden">
+                <dt>定義域内の最大・最小</dt>
+                <dd id="info-minmax" class="minmax-values">—</dd>
+              </div>
+            </dl>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========== Tab 2: 平方完成 ========== -->
+    <section id="panel-complete" class="tab-panel" role="tabpanel" aria-labelledby="tab-complete">
+      <div class="complete-layout">
+        <div class="complete-header">
+          <div>
+            <h2 class="section-title">平方完成のステップ解説</h2>
+            <p class="section-desc">「グラフ探索」で設定した現在の式を、一般形から頂点形式へ変形する途中式を確認できます。</p>
+          </div>
+          <button id="btn-back-to-explore" class="btn-secondary" type="button">グラフで係数を変える</button>
+        </div>
+
+        <div class="complete-summary-card">
+          <div class="summary-side">
+            <span class="eq-label">一般形</span>
+            <span id="cs-general" class="math-expr summary-expr">y = x² − 2x − 3</span>
+          </div>
+          <div class="summary-arrow" aria-hidden="true">→</div>
+          <div class="summary-side">
+            <span class="eq-label">頂点形式</span>
+            <span id="cs-vertex" class="math-expr summary-expr accent">y = (x − 1)² − 4</span>
+          </div>
+        </div>
+
+        <div id="complete-steps" class="steps-list"></div>
+
+        <div class="complete-tip">
+          <h3>公式として覚えるポイント</h3>
+          <p>
+            任意の2次関数 <span class="math-inline">y = ax² + bx + c</span>（<span class="math-inline">a ≠ 0</span>）は、
+            <span class="math-inline">y = a(x + b/2a)² − (b² − 4ac)/4a</span> に変形できます。
+            したがって頂点の x 座標は常に <span class="math-inline">−b / 2a</span> となり、判別式 <span class="math-inline">D = b² − 4ac</span> の符号によって x 軸との交点の数が決まります。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== Tab 3: 練習問題 ========== -->
+    <section id="panel-quiz" class="tab-panel" role="tabpanel" aria-labelledby="tab-quiz">
+      <div class="quiz-layout">
+        <div class="quiz-top-bar">
+          <div>
+            <h2 class="section-title">2次関数 練習問題</h2>
+            <p class="section-desc">グラフと数式を行き来しながら、頂点・判別式・グラフの読み取りを確認しましょう。</p>
+          </div>
+          <div class="score-strip" aria-live="polite">
+            <div class="score-item">
+              <span class="score-label">正解数</span>
+              <span id="quiz-correct" class="score-num">0</span>
+            </div>
+            <div class="score-item">
+              <span class="score-label">連続正解</span>
+              <span id="quiz-streak" class="score-num">0</span>
+            </div>
+            <div class="score-item">
+              <span class="score-label">挑戦数</span>
+              <span id="quiz-total" class="score-num">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz-categories" role="group" aria-label="出題カテゴリ">
+          <button class="cat-chip active" type="button" data-cat="all">すべて</button>
+          <button class="cat-chip" type="button" data-cat="vertex">頂点を求める</button>
+          <button class="cat-chip" type="button" data-cat="disc">判別式・解の個数</button>
+          <button class="cat-chip" type="button" data-cat="sign">グラフから符号を判定</button>
+        </div>
+
+        <div class="quiz-card">
+          <div class="quiz-content">
+            <div class="quiz-meta">
+              <span id="quiz-badge" class="quiz-badge">頂点を求める</span>
+              <span id="quiz-num" class="quiz-num">問題 1</span>
+            </div>
+            <p id="quiz-question" class="quiz-question">読み込み中…</p>
+            <div id="quiz-formula" class="quiz-formula math-expr"></div>
+            <div id="quiz-options" class="quiz-options"></div>
+            <div id="quiz-feedback" class="quiz-feedback hidden" aria-live="polite"></div>
+            <div class="quiz-actions">
+              <button id="btn-next-quiz" class="btn-primary hidden" type="button">次の問題へ →</button>
+              <button id="btn-open-in-graph" class="btn-ghost hidden" type="button">この式をグラフで開く</button>
+            </div>
+          </div>
+          <div class="quiz-graph-wrap">
+            <canvas id="quiz-canvas" aria-label="問題のグラフ"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="math-utils.js"></script>
+  <script src="graph.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
